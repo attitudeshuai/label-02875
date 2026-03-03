@@ -93,8 +93,17 @@ class Renderer:
                 self.font_title = pygame.font.Font(None, 42)
                 log_info("成功加载默认字体")
             except pygame.error as e:
-                log_error(f"默认字体加载失败: {e}")
-                raise FontLoadError(details=str(e))
+                log_warning(f"默认字体加载失败: {e}，尝试系统字体兜底")
+                try:
+                    # 兜底：使用系统字体，避免字体加载失败阻止游戏运行
+                    self.font_small = pygame.font.SysFont(None, 20)
+                    self.font_medium = pygame.font.SysFont(None, 24)
+                    self.font_large = pygame.font.SysFont(None, 32)
+                    self.font_title = pygame.font.SysFont(None, 42)
+                    log_info("成功使用系统字体兜底")
+                except pygame.error as e2:
+                    log_error(f"系统字体兜底失败: {e2}")
+                    raise FontLoadError(details=str(e2))
     
     def render(self) -> None:
         """渲染完整的游戏画面"""

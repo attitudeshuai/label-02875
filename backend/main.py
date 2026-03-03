@@ -94,8 +94,8 @@ def main() -> int:
     except FontLoadError as e:
         log_error(f"字体加载失败: {e}")
         print(f"\n错误: {e}")
-        print("游戏将使用默认字体，中文可能无法正常显示。")
-        # 字体加载失败不应该阻止游戏运行
+        print("字体加载失败且无法使用兜底字体，无法启动游戏。")
+        # 渲染器已有多级兜底（默认字体 + 系统字体），此处仅在极端环境下触发
         return 1
         
     except TetrisError as e:
