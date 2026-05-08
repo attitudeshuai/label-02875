@@ -39,6 +39,10 @@ class GameState:
         self.current_piece = Tetromino()
         self.next_piece = Tetromino()
         
+        # 暂存功能
+        self.hold_piece = None
+        self.can_hold = True
+        
         # 游戏统计
         self.score = 0
         self.level = 1
@@ -263,6 +267,12 @@ class GameState:
         
         if self.next_piece is not None and not isinstance(self.next_piece, Tetromino):
             errors.append(f"下一个方块类型错误: {type(self.next_piece).__name__}")
+        
+        if self.hold_piece is not None and not isinstance(self.hold_piece, Tetromino):
+            errors.append(f"暂存方块类型错误: {type(self.hold_piece).__name__}")
+        
+        if not isinstance(self.can_hold, bool):
+            errors.append(f"can_hold 必须是布尔值: {type(self.can_hold).__name__}")
         
         # 校验数值
         if not isinstance(self.score, int) or self.score < 0:
