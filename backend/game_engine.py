@@ -167,6 +167,26 @@ class GameEngine:
         """
         return self.move(0, 1)
     
+    def hold_piece(self) -> bool:
+        if not self.state.can_hold:
+            log_debug("本方块已暂存过，无法再次暂存")
+            return False
+
+        current = self.state.current_piece
+        held = self.state.held_piece
+
+        if held is None:
+            self.state.held_piece = Tetromino(current.shape_name)
+            self.state.spawn_next_piece()
+        else:
+            self.state.held_piece = Tetromino(current.shape_name)
+            self.state.current_piece = Tetromino(held.shape_name)
+
+        self.state.can_hold = False
+        self.state.fall_time = 0
+        log_debug(f"暂存方块: {current.shape_name}, 取出: {self.state.current_piece.shape_name if held else '无'}")
+        return True
+
     def lock_piece(self) -> None:
         """将当前方块锁定到网格"""
         piece = self.state.current_piece
@@ -180,6 +200,9 @@ class GameEngine:
         # 清除完整的行
         lines = self._clear_lines()
         self.state.add_lines(lines)
+        
+        # 方块已锁定，允许下次暂存
+        self.state.can_hold = True
         
         # 生成新方块
         self.state.spawn_next_piece()
