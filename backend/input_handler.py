@@ -126,3 +126,7 @@ class InputHandler:
             points = drop_distance * 2
             self.state.add_score(points)
             log_debug(f"硬降 {drop_distance} 格, +{points}分")
+        
+        elif key == pygame.K_c:
+            if self.engine.hold():
+                log_debug("暂存方块")

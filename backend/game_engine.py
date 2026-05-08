@@ -145,6 +145,41 @@ class GameEngine:
         self.state.current_piece.rotate_back()
         return False
     
+    def hold(self) -> bool:
+        """
+        暂存当前方块（按 C 键）
+        
+        Returns:
+            bool: 是否成功暂存
+        """
+        if not self.state.can_hold:
+            log_debug("暂存失败：本次方块已暂存过")
+            return False
+        
+        if self.state.current_piece is None:
+            log_warning("暂存失败：当前方块为 None")
+            return False
+        
+        log_debug(f"暂存方块: 类型={self.state.current_piece.shape_name}")
+        
+        current_shape_name = self.state.current_piece.shape_name
+        
+        if self.state.hold_piece is None:
+            self.state.hold_piece = Tetromino(current_shape_name)
+            self.state.spawn_next_piece()
+        else:
+            held_shape_name = self.state.hold_piece.shape_name
+            self.state.hold_piece = Tetromino(current_shape_name)
+            self.state.current_piece = Tetromino(held_shape_name)
+        
+        self.state.can_hold = False
+        self.state.fall_time = 0
+        
+        log_debug(f"暂存槽方块: {self.state.hold_piece.shape_name if self.state.hold_piece else '空'}")
+        log_debug(f"当前方块: {self.state.current_piece.shape_name}")
+        
+        return True
+    
     def hard_drop(self) -> int:
         """
         直接落到底部
@@ -183,6 +218,7 @@ class GameEngine:
         
         # 生成新方块
         self.state.spawn_next_piece()
+        self.state.can_hold = True
         log_debug(f"生成新方块: 类型={self.state.current_piece.shape_name}")
         
         # 检查游戏结束
