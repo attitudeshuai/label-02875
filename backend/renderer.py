@@ -249,18 +249,25 @@ class Renderer:
         panel_gap = 10
         
         # 各面板高度
+        held_panel_height = 120
         next_panel_height = 120
         stat_panel_height = 75
-        controls_height = 150
+        controls_height = 168
         
         # 计算总高度并垂直居中
-        total_content_height = (next_panel_height + panel_gap + 
+        total_content_height = (held_panel_height + panel_gap + 
+                               next_panel_height + panel_gap + 
                                stat_panel_height * 3 + panel_gap * 2 + 
                                panel_gap + controls_height)
         start_y = sidebar_y + (sidebar_height - total_content_height) // 2
         
-        # 下一个方块区域
+        # 暂存方块区域
         current_y = start_y
+        self._draw_held_piece_panel(panel_x, current_y, panel_width, held_panel_height,
+                                    sidebar_x, sidebar_width)
+        current_y += held_panel_height + panel_gap
+        
+        # 下一个方块区域
         self._draw_next_piece_panel(panel_x, current_y, panel_width, next_panel_height, 
                                     sidebar_x, sidebar_width)
         current_y += next_panel_height + panel_gap
@@ -281,6 +288,45 @@ class Renderer:
         # 控制说明
         self._draw_controls_panel(panel_x, current_y, panel_width, controls_height)
     
+    def _draw_held_piece_panel(self, x: int, y: int, width: int, height: int,
+                                sidebar_x: int, sidebar_width: int) -> None:
+        panel_rect = pygame.Rect(x, y, width, height)
+        pygame.draw.rect(self.screen, COLORS['panel_bg'], panel_rect, border_radius=10)
+        pygame.draw.rect(self.screen, COLORS['border'], panel_rect, 2, border_radius=10)
+
+        title = self.font_medium.render('暂 存', True, COLORS['title'])
+        title_rect = title.get_rect(centerx=sidebar_x + sidebar_width // 2, top=y + 8)
+        self.screen.blit(title, title_rect)
+
+        if self.state.held_piece is None:
+            hint = self.font_small.render('按 C 暂存', True, COLORS['dark_gray'])
+            hint_rect = hint.get_rect(centerx=sidebar_x + sidebar_width // 2,
+                                      centery=y + 38 + (height - 45) // 2)
+            self.screen.blit(hint, hint_rect)
+        else:
+            preview_block_size = 20
+            blocks = self.state.held_piece.shape[0]
+
+            min_x = min(b[0] for b in blocks)
+            max_x = max(b[0] for b in blocks)
+            min_y = min(b[1] for b in blocks)
+            max_y = max(b[1] for b in blocks)
+
+            block_width = (max_x - min_x + 1) * preview_block_size
+            block_height = (max_y - min_y + 1) * preview_block_size
+
+            preview_x = sidebar_x + (sidebar_width - block_width) // 2
+            preview_y = y + 38 + (height - 45 - block_height) // 2
+
+            for dx, dy in blocks:
+                px = preview_x + (dx - min_x) * preview_block_size
+                py = preview_y + (dy - min_y) * preview_block_size
+                rect = pygame.Rect(px + 1, py + 1, preview_block_size - 2, preview_block_size - 2)
+                pygame.draw.rect(self.screen, self.state.held_piece.color, rect, border_radius=3)
+
+                lighter = tuple(min(255, c + 60) for c in self.state.held_piece.color)
+                pygame.draw.line(self.screen, lighter, (px + 3, py + 3), (px + preview_block_size - 5, py + 3), 1)
+
     def _draw_next_piece_panel(self, x: int, y: int, width: int, height: int,
                                 sidebar_x: int, sidebar_width: int) -> None:
         """绘制下一个方块面板"""
@@ -355,6 +401,7 @@ class Renderer:
             ('↑', '旋转'),
             ('↓', '加速'),
             ('空格', '落下'),
+            ('C', '暂存'),
             ('P', '暂停'),
             ('R', '重开'),
         ]
